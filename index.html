@@ -141,14 +141,14 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
 <!-- Everything that is typed in by hand lives in this block. Scores, the series list and the table refresh themselves. -->
 <script type="application/json" id="snapshot">
 {
- "saved": "2026-12-20T15:19:00+02:00",
+ "saved": "2026-12-20T16:20:00+02:00",
  "match": {
   "label": "1st Test",
   "venue": "The Wanderers Stadium, Johannesburg",
   "state": "in",
   "day": "Day 4",
-  "status": "Tea, rain about",
-  "summary": "South Africa require 249 runs",
+  "status": "After tea",
+  "summary": "South Africa require 220 runs",
   "target": 551,
   "teams": [
    {
@@ -182,9 +182,9 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
      },
      {
       "n": 4,
-      "runs": 302,
-      "wkts": 6,
-      "overs": 83.5,
+      "runs": 331,
+      "wkts": 8,
+      "overs": 91,
       "how": ""
      }
     ]
@@ -192,11 +192,11 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
   ]
  },
  "report": {
-  "title": "At tea on day 4, Sunday 20 December",
+  "title": "Day 4 after tea, Sunday 20 December",
   "paras": [
-   "England need four more wickets. South Africa are 302 for 6 chasing 551, still 249 short, and the weather closed in at tea with play held up.",
-   "Temba Bavuma held the innings together for more than four hours, but was caught behind off Gus Atkinson for 81 on the stroke of tea. Lhuan-dré Pretorius is the not out batter on 20.",
-   "Marques Ackerman added 16 to his overnight score before Ollie Robinson trapped him lbw for 124. It was his third Test in a row with a hundred, after 157 and 150 against Bangladesh in November."
+   "England are closing in on the first Test. At 16:20 South Africa were 331 for 8 chasing 551, with Simon Harmer and Kagiso Rabada at the crease and only Anrich Nortje to come.",
+   "Two wickets fell soon after the tea delay. Lhuan-dré Pretorius was caught behind off Gus Atkinson for 24, and Marco Jansen followed in the next over for 5. Rabada has hit back with 17 off 9 balls.",
+   "Temba Bavuma batted for more than four hours for his 81 before falling on the stroke of tea. Marques Ackerman made 124, his third Test in a row with a hundred after 157 and 150 against Bangladesh in November."
   ],
   "tables": [
    {
@@ -233,9 +233,15 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
      ],
      [
       "Lhuan-dré Pretorius",
+      "c Cox b Atkinson",
+      "24",
+      "67"
+     ],
+     [
+      "Kagiso Rabada",
       "not out",
-      "20*",
-      "59"
+      "17*",
+      "9"
      ],
      [
       "Aiden Markram",
@@ -248,6 +254,18 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
       "c Cox b Baker",
       "6",
       "21"
+     ],
+     [
+      "Marco Jansen",
+      "c Lawrence b Robinson",
+      "5",
+      "9"
+     ],
+     [
+      "Simon Harmer",
+      "not out",
+      "3*",
+      "17"
      ]
     ]
    },
@@ -300,7 +318,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
    "date": "20261217",
    "start": "2026-12-17T08:00Z",
    "state": "in",
-   "summary": "South Africa require 249 runs"
+   "summary": "South Africa require 220 runs"
   },
   {
    "label": "2nd Test",
@@ -597,7 +615,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
     return next[0]||last;
   }
   function refresh(){
-    return Promise.all(snap.series.map(function(s){return get(SERIES+s.date).then(readEvent).catch(function(){return null})})).then(function(ms){
+    return Promise.all(snap.series.map(function(s){return get(SERIES+s.date+'&_='+Math.floor(Date.now()/60000)).then(readEvent).catch(function(){return null})})).then(function(ms){
       var good=ms.filter(Boolean);
       if(good.length<ms.length&&!good.some(function(m){return m.state==='in'}))return;   /* keep the saved copy */
       var m=pick(good);if(!m)return;
