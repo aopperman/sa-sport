@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proteas Test cricket</title>
+<meta name="description" content="Live score, series, World Test Championship table and results for the Proteas men's Test side.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23a3241f'/%3E%3Cpath d='M11 4c4 8 4 16 0 24M21 4c-4 8-4 16 0 24' stroke='%23fff' stroke-width='1.6' fill='none' stroke-dasharray='2 2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed&family=Barlow&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#f1f5f2; --ink:#14231d; --soft:#54675e; --line:#cfdad3; --panel:#ffffff;
+  --green:#00664a; --tint:#dcebe3; --loss:#a3241f;
+  --board:#10271f; --slot:#071611; --chalk:#f6f8f4; --boardsoft:#a3bbb0; --amber:#ffc233;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --page:#0d1512; --ink:#e7eee9; --soft:#9db0a6; --line:#2a3a33; --panel:#14201b;
+    --green:#5cc79f; --tint:#1b3529; --loss:#f08a80; --board:#15332a; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.5 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3,th,strong,b{font-weight:400}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+header{padding:26px 0 16px}
+h1{font:400 clamp(38px,9vw,64px)/.98 "Barlow Condensed",sans-serif;margin:0}
+header p{margin:8px 0 0;color:var(--soft);max-width:52ch}
+h2{font:400 30px/1.1 "Barlow Condensed",sans-serif;margin:0 0 12px}
+h3{font:400 21px/1.2 "Barlow Condensed",sans-serif;margin:22px 0 6px}
+section{margin:44px 0}
+a{color:var(--green);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.note{color:var(--soft);font-size:15px;margin:10px 0 0}
+
+/* scoreboard */
+.board{background:var(--board);color:var(--chalk);border-radius:6px;padding:20px 18px 18px}
+.board .top{display:flex;flex-wrap:wrap;gap:2px 18px;justify-content:space-between;color:var(--boardsoft);font-size:16px}
+.board .state{color:var(--amber)}
+.team{display:grid;grid-template-columns:1fr;gap:6px;padding:14px 0;border-bottom:1px solid #ffffff1f}
+.team .name{font:400 25px/1 "Barlow Condensed",sans-serif}
+.inns{display:flex;flex-wrap:wrap;gap:10px 22px}
+.tiles{display:flex;gap:3px;align-items:center}
+.tile{background:var(--slot);min-width:31px;height:46px;border-radius:3px;display:grid;place-items:center;
+  font:400 38px/1 "Barlow Condensed",sans-serif;box-shadow:inset 0 1px 0 #ffffff14,inset 0 -1px 0 #000}
+.tile.w{color:var(--amber)}
+.slash{font:400 28px/1 "Barlow Condensed",sans-serif;color:var(--boardsoft);padding:0 2px}
+.ov{color:var(--boardsoft);font-size:14px;margin-top:4px}
+.wait{color:var(--boardsoft)}
+.summary{font:400 27px/1.15 "Barlow Condensed",sans-serif;margin:16px 0 0}
+.chase{margin-top:14px}
+.track{height:10px;background:var(--slot);border-radius:5px;overflow:hidden}
+.fill{height:100%;background:var(--amber)}
+.chase .lab{display:flex;justify-content:space-between;color:var(--boardsoft);font-size:15px;margin-top:6px}
+.stamp{color:var(--boardsoft);font-size:14px;margin:14px 0 0}
+@media (min-width:700px){
+  .board{padding:26px 28px 22px}
+  .team{grid-template-columns:200px 1fr;align-items:center}
+  .team .name{font-size:32px}
+  .tile{min-width:40px;height:60px;font-size:50px}
+}
+
+.cols{display:grid;gap:0 44px}
+@media (min-width:860px){.cols{grid-template-columns:1.1fr 1fr}}
+p{margin:0 0 12px;max-width:65ch}
+
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{color:var(--soft);font-size:15px;text-align:right;padding:6px 6px}
+td{text-align:right;padding:8px 6px;border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+@media (max-width:560px){#wtc td{font-size:16px;padding:8px 3px}table:has(#wtc) th{font-size:13px;padding:6px 3px}#wtc td:first-child{white-space:nowrap}}
+tr.sa td{background:var(--tint)}
+tr.cut td{border-top:2px solid var(--green)}
+td small{display:block;color:var(--soft);font-size:14px}
+
+.list{list-style:none;margin:0;padding:0}
+.list li{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:2px 18px}
+.list li:last-child{border-bottom:1px solid var(--line)}
+.sub{color:var(--soft);font-size:15px}
+.won{color:var(--green)} .lost{color:var(--loss)}
+@media (min-width:700px){.list li{grid-template-columns:1fr 1fr}.list .r{text-align:right}}
+.names{line-height:1.75}
+footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Proteas Test cricket</h1>
+    <p>Ranked number one in the world, holders of the World Test Championship, and busy with a three-Test home series against England.</p>
+  </header>
+
+  <main>
+    <div class="board" id="board" aria-live="polite"></div>
+
+    <section class="cols">
+      <div>
+        <h2 id="repTitle"></h2>
+        <div id="report"></div>
+      </div>
+      <div id="cards"></div>
+    </section>
+
+    <section>
+      <h2>England in South Africa</h2>
+      <ul class="list" id="series"></ul>
+    </section>
+
+    <section>
+      <h2>World Test Championship 2025–27</h2>
+      <table>
+        <thead><tr><th scope="col">Team</th><th scope="col">Played</th><th scope="col">Won</th><th scope="col">Lost</th><th scope="col">Drawn</th><th scope="col">Points %</th></tr></thead>
+        <tbody id="wtc"></tbody>
+      </table>
+      <p class="note" id="wtcNote"></p>
+    </section>
+
+    <section>
+      <h2>Results this cycle</h2>
+      <ul class="list" id="results"></ul>
+    </section>
+
+    <section>
+      <h2>Squad for the England series</h2>
+      <p class="names" id="squad"></p>
+      <p class="note" id="squadNote"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p id="foot"></p>
+    <p>Read more:
+      <a href="https://www.espn.in/cricket/series/_/id/24198/24198">ESPN series page</a>,
+      <a href="https://cricket.co.za/">Cricket South Africa</a>,
+      <a href="https://www.icc-cricket.com/tournaments/world-test-championship">ICC World Test Championship</a>.
+      This is a personal fan page, not affiliated with any of them.</p>
+  </footer>
+</div>
+
+<!-- Everything that is typed in by hand lives in this block. Scores, the series list and the table refresh themselves. -->
+<script type="application/json" id="snapshot">
+{
+ "saved": "2026-12-20T15:19:00+02:00",
+ "match": {
+  "label": "1st Test",
+  "venue": "The Wanderers Stadium, Johannesburg",
+  "state": "in",
+  "day": "Day 4",
+  "status": "Tea, rain about",
+  "summary": "South Africa require 249 runs",
+  "target": 551,
+  "teams": [
+   {
+    "name": "England",
+    "innings": [
+     {
+      "n": 1,
+      "runs": 372,
+      "wkts": 10,
+      "overs": 93.2,
+      "how": "all out"
+     },
+     {
+      "n": 3,
+      "runs": 328,
+      "wkts": 8,
+      "overs": 72,
+      "how": "declared"
+     }
+    ]
+   },
+   {
+    "name": "South Africa",
+    "innings": [
+     {
+      "n": 2,
+      "runs": 150,
+      "wkts": 10,
+      "overs": 50.5,
+      "how": "all out"
+     },
+     {
+      "n": 4,
+      "runs": 302,
+      "wkts": 6,
+      "overs": 83.5,
+      "how": ""
+     }
+    ]
+   }
+  ]
+ },
+ "report": {
+  "title": "At tea on day 4, Sunday 20 December",
+  "paras": [
+   "England need four more wickets. South Africa are 302 for 6 chasing 551, still 249 short, and the weather closed in at tea with play held up.",
+   "Temba Bavuma held the innings together for more than four hours, but was caught behind off Gus Atkinson for 81 on the stroke of tea. Lhuan-dré Pretorius is the not out batter on 20.",
+   "Marques Ackerman added 16 to his overnight score before Ollie Robinson trapped him lbw for 124. It was his third Test in a row with a hundred, after 157 and 150 against Bangladesh in November."
+  ],
+  "tables": [
+   {
+    "title": "South Africa, second innings",
+    "head": [
+     "Batter",
+     "Runs",
+     "Balls"
+    ],
+    "rows": [
+     [
+      "Marques Ackerman",
+      "lbw b Robinson",
+      "124",
+      "122"
+     ],
+     [
+      "Temba Bavuma",
+      "c Cox b Atkinson",
+      "81",
+      "161"
+     ],
+     [
+      "Ryan Rickelton",
+      "c Brook b Lawrence",
+      "31",
+      "78"
+     ],
+     [
+      "Zubayr Hamza",
+      "b Lawrence",
+      "25",
+      "40"
+     ],
+     [
+      "Lhuan-dré Pretorius",
+      "not out",
+      "20*",
+      "59"
+     ],
+     [
+      "Aiden Markram",
+      "c Robinson b Atkinson",
+      "10",
+      "24"
+     ],
+     [
+      "Wiaan Mulder",
+      "c Cox b Baker",
+      "6",
+      "21"
+     ]
+    ]
+   },
+   {
+    "title": "Proteas bowling in the match",
+    "head": [
+     "Bowler",
+     "1st inns",
+     "2nd inns"
+    ],
+    "rows": [
+     [
+      "Anrich Nortje",
+      "",
+      "6/96",
+      "3/85"
+     ],
+     [
+      "Simon Harmer",
+      "",
+      "3/80",
+      "2/90"
+     ],
+     [
+      "Marco Jansen",
+      "",
+      "1/51",
+      "2/70"
+     ],
+     [
+      "Kagiso Rabada",
+      "",
+      "0/94",
+      "1/38"
+     ],
+     [
+      "Wiaan Mulder",
+      "",
+      "0/46",
+      "0/20"
+     ]
+    ]
+   }
+  ]
+ },
+ "series": [
+  {
+   "label": "1st Test",
+   "venue": "The Wanderers Stadium, Johannesburg",
+   "date": "20261217",
+   "start": "2026-12-17T08:00Z",
+   "state": "in",
+   "summary": "South Africa require 249 runs"
+  },
+  {
+   "label": "2nd Test",
+   "venue": "SuperSport Park, Centurion",
+   "date": "20261226",
+   "start": "2026-12-26T08:00Z",
+   "state": "pre",
+   "summary": ""
+  },
+  {
+   "label": "3rd Test",
+   "venue": "Newlands, Cape Town",
+   "date": "20270103",
+   "start": "2027-01-03T08:30Z",
+   "state": "pre",
+   "summary": ""
+  }
+ ],
+ "wtc": [
+  [
+   "Australia",
+   14,
+   9,
+   4,
+   1,
+   112
+  ],
+  [
+   "South Africa",
+   9,
+   7,
+   2,
+   0,
+   84
+  ],
+  [
+   "India",
+   13,
+   5,
+   4,
+   4,
+   76
+  ],
+  [
+   "England",
+   16,
+   7,
+   8,
+   1,
+   74
+  ],
+  [
+   "New Zealand",
+   9,
+   4,
+   1,
+   4,
+   64
+  ],
+  [
+   "West Indies",
+   14,
+   3,
+   8,
+   3,
+   46
+  ],
+  [
+   "Bangladesh",
+   10,
+   3,
+   5,
+   2,
+   44
+  ],
+  [
+   "Pakistan",
+   11,
+   3,
+   7,
+   1,
+   16
+  ],
+  [
+   "Sri Lanka",
+   8,
+   1,
+   3,
+   4,
+   13
+  ]
+ ],
+ "results": [
+  {
+   "w": 1,
+   "vs": "Bangladesh",
+   "where": "Centurion",
+   "when": "23–25 Nov 2026",
+   "res": "Won by an innings and 219 runs",
+   "sc": "SA 494/7d, BAN 91 and 184"
+  },
+  {
+   "w": 1,
+   "vs": "Bangladesh",
+   "where": "Johannesburg",
+   "when": "15–19 Nov 2026",
+   "res": "Won by 9 wickets",
+   "sc": "BAN 400 and 168, SA 557 and 12/1"
+  },
+  {
+   "w": 1,
+   "vs": "Australia",
+   "where": "Cape Town",
+   "when": "27–31 Oct 2026",
+   "res": "Won by 176 runs",
+   "sc": "SA 329 and 387, AUS 429 and 111"
+  },
+  {
+   "w": 1,
+   "vs": "Australia",
+   "where": "Gqeberha",
+   "when": "18–22 Oct 2026",
+   "res": "Won by an innings and 31 runs",
+   "sc": "SA 425/9d, AUS 99 and 295"
+  },
+  {
+   "w": 0,
+   "vs": "Australia",
+   "where": "Durban",
+   "when": "9–13 Oct 2026",
+   "res": "Lost by 214 runs",
+   "sc": "AUS 390 and 314/6d, SA 284 and 206"
+  },
+  {
+   "w": 1,
+   "vs": "India",
+   "where": "Guwahati",
+   "when": "22–26 Nov 2025",
+   "res": "Won by 408 runs",
+   "sc": "SA 489 and 260/5d, IND 201 and 140"
+  },
+  {
+   "w": 1,
+   "vs": "India",
+   "where": "Kolkata",
+   "when": "14–16 Nov 2025",
+   "res": "Won by 30 runs",
+   "sc": "SA 159 and 153, IND 189 and 93"
+  },
+  {
+   "w": 1,
+   "vs": "Pakistan",
+   "where": "Rawalpindi",
+   "when": "20–23 Oct 2025",
+   "res": "Won by 8 wickets",
+   "sc": "PAK 333 and 138, SA 404 and 73/2"
+  },
+  {
+   "w": 0,
+   "vs": "Pakistan",
+   "where": "Lahore",
+   "when": "12–15 Oct 2025",
+   "res": "Lost by 93 runs",
+   "sc": "PAK 378 and 167, SA 269 and 183"
+  }
+ ],
+ "squad": "Temba Bavuma (captain), Marques Ackerman, David Bedingham, Corbin Bosch, Tony de Zorzi, Zubayr Hamza, Simon Harmer, Marco Jansen, Keshav Maharaj, Aiden Markram, Wiaan Mulder, Lungi Ngidi, Anrich Nortje, Lhuan-dré Pretorius, Kagiso Rabada, Ryan Rickelton (wicketkeeper)",
+ "squadNote": "As named on 4 December. Bedingham and Maharaj were released before the first Test."
+}
+</script>
+
+<script>
+(function(){
+  'use strict';
+  var API='https://site.api.espn.com/apis/';
+  var SERIES=API+'site/v2/sports/cricket/1525641/scoreboard?dates=';
+  var TABLE=API+'v2/sports/cricket/19430/standings';
+  var snap=JSON.parse(document.getElementById('snapshot').textContent);
+  var $=function(id){return document.getElementById(id)};
+  var tz='Africa/Johannesburg';
+
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+  function add(p){for(var i=1;i<arguments.length;i++)if(arguments[i])p.appendChild(arguments[i]);return p}
+  function clear(n){while(n.firstChild)n.removeChild(n.firstChild);return n}
+  function when(d,o){o.timeZone=tz;return new Intl.DateTimeFormat('en-ZA',o).format(new Date(d))}
+  function stamp(d){return when(d,{weekday:'long',day:'numeric',month:'long'})+' at '+when(d,{hour:'2-digit',minute:'2-digit',hour12:false})}
+
+  /* ---------- drawing ---------- */
+  function tiles(inn){
+    var box=el('div'),row=el('div','tiles'),out=inn.wkts>=10;
+    var say=inn.runs+(out?' all out':' for '+inn.wkts+(inn.how==='declared'?' declared':''));
+    row.setAttribute('role','img');row.setAttribute('aria-label',say);
+    String(inn.runs).split('').forEach(function(c){row.appendChild(el('span','tile',c))});
+    if(!out){row.appendChild(el('span','slash','/'));row.appendChild(el('span','tile w',inn.wkts))}
+    var ov=Number(inn.overs)||0;
+    var how=inn.how==='all out'?'all out, ':inn.how==='declared'?'declared, ':'';
+    return add(box,row,el('div','ov',how+ov+' overs'));
+  }
+  function drawBoard(m,live,at){
+    var b=clear($('board'));
+    var st=m.state==='pre'?'Next up':[m.day,m.status].filter(Boolean).join(', ');
+    add(b,add(el('div','top'),el('span','',m.label+', '+m.venue),el('span','state',st)));
+    m.teams.forEach(function(t){
+      var inns=el('div','inns');
+      if(t.innings.length)t.innings.forEach(function(i){inns.appendChild(tiles(i))});
+      else inns.appendChild(el('span','wait','Yet to bat'));
+      add(b,add(el('div','team'),el('div','name',t.name),inns));
+    });
+    b.appendChild(el('p','summary',m.state==='pre'?'Starts '+stamp(m.start):m.summary));
+    var last=null,lastTeam=null;
+    m.teams.forEach(function(t){t.innings.forEach(function(i){if(i.n===4){last=i;lastTeam=t}})});
+    if(m.state==='in'&&last&&m.target){
+      var c=el('div','chase'),tr=el('div','track'),f=el('div','fill');
+      f.style.width=Math.min(100,last.runs/m.target*100)+'%';tr.appendChild(f);
+      var left=10-last.wkts;
+      add(c,tr,add(el('div','lab'),el('span','',last.runs+' of '+m.target),el('span','',left+(left===1?' wicket':' wickets')+' in hand')));
+      b.appendChild(c);
+    }
+    b.appendChild(el('p','stamp',live?'Score checked '+stamp(at)+'.':'Score saved '+stamp(snap.saved)+'.'));
+  }
+  function drawSeries(list){
+    var u=clear($('series'));
+    list.forEach(function(s){
+      var end=new Date(new Date(s.start).getTime()+4*864e5);
+      var d=when(s.start,{day:'numeric',month:'long'})+' to '+when(end,{day:'numeric',month:'long'});
+      var r=s.state==='pre'?'Starts at '+when(s.start,{hour:'2-digit',minute:'2-digit',hour12:false}):s.summary;
+      var a=add(el('div'),el('div','',s.label+', '+s.venue),el('div','sub',d));
+      var z=add(el('div','r'),el('div','',r),s.state==='in'?el('div','sub','In progress'):null);
+      u.appendChild(add(el('li'),a,z));
+    });
+  }
+  function drawTable(rows){
+    var t=clear($('wtc'));
+    rows=rows.map(function(r){return {t:r[0],m:r[1],w:r[2],l:r[3],d:r[4],p:r[5],pct:r[1]?r[5]/(r[1]*12)*100:0}})
+             .sort(function(a,b){return b.pct-a.pct});
+    rows.forEach(function(r,i){
+      var tr=el('tr',(r.t==='South Africa'?'sa':'')+(i===2?' cut':''));
+      [r.t,r.m,r.w,r.l,r.d,r.pct.toFixed(2)].forEach(function(v){tr.appendChild(el('td','',v))});
+      t.appendChild(tr);
+    });
+    $('wtcNote').textContent='The top two, above the green line, meet in the final at The Oval in June 2027. A match only counts once it is finished. After England, South Africa have two Tests away to Sri Lanka, with dates still to be confirmed.';
+  }
+  function drawResults(extra){
+    var u=clear($('results'));
+    extra.concat(snap.results).forEach(function(r){
+      var a=add(el('div'),el('div','',r.vs+', '+r.where),el('div','sub',r.when));
+      var z=add(el('div','r'),el('div',r.w===1?'won':r.w===0?'lost':'',r.res),el('div','sub',r.sc));
+      u.appendChild(add(el('li'),a,z));
+    });
+  }
+  function drawReport(){
+    $('repTitle').textContent=snap.report.title;
+    snap.report.paras.forEach(function(p){$('report').appendChild(el('p','',p))});
+    snap.report.tables.forEach(function(t,k){
+      var h=el('h3','',t.title);if(!k)h.style.marginTop='4px';
+      var tb=el('table'),hr=el('tr');
+      t.head.forEach(function(x){var th=el('th','',x);th.scope='col';hr.appendChild(th)});
+      tb.appendChild(add(el('thead'),hr));
+      var bd=el('tbody');
+      t.rows.forEach(function(r){
+        var n=el('td','',r[0]);if(r[1])n.appendChild(el('small','',r[1]));
+        bd.appendChild(add(el('tr'),n,el('td','',r[2]),el('td','',r[3])));
+      });
+      tb.appendChild(bd);add($('cards'),h,tb);
+    });
+  }
+
+  /* ---------- live data ---------- */
+  function get(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+  function readEvent(j){
+    var e=j.events&&j.events[0];if(!e)return null;
+    var c=e.competitions[0],s=c.status||e.status,target=null;
+    var teams=c.competitors.slice().sort(function(a,b){return a.order-b.order}).map(function(t){
+      var m=/target (\d+)/.exec(t.score||'');if(m)target=+m[1];
+      return {name:t.team.displayName,short:t.team.abbreviation,score:t.score||'',
+        innings:(t.linescores||[]).filter(function(l){return l.isBatting}).map(function(l){
+          return {n:l.period,runs:l.runs,wkts:l.wickets,overs:l.overs,how:l.description||''}})};
+    });
+    return {label:c.description,venue:c.venue.fullName,city:c.venue.address.city,start:e.date,state:s.type.state,
+      day:s.session||'',status:s.type.description||'',summary:s.summary||'',target:target,teams:teams};
+  }
+  function asResult(m){
+    var other=m.teams.filter(function(t){return t.name!=='South Africa'})[0];
+    var won=/^South Africa won/i.test(m.summary),any=/ won /i.test(m.summary);
+    return {w:won?1:any?0:2,vs:other.name,where:m.city,when:when(m.start,{month:'short',year:'numeric'}),res:m.summary,
+      sc:m.teams.map(function(t){return t.short+' '+t.score.replace(/\s*\(.*\)/,'').replace(' & ',' and ')}).join(', ')};
+  }
+  function pick(ms){
+    var now=Date.now(),on=ms.filter(function(m){return m.state==='in'});
+    if(on.length)return on[0];
+    var done=ms.filter(function(m){return m.state==='post'}),next=ms.filter(function(m){return m.state==='pre'});
+    var last=done[done.length-1];
+    if(last&&(!next.length||new Date(next[0].start)-now>2*864e5))return last;
+    return next[0]||last;
+  }
+  function refresh(){
+    return Promise.all(snap.series.map(function(s){return get(SERIES+s.date).then(readEvent).catch(function(){return null})})).then(function(ms){
+      var good=ms.filter(Boolean);
+      if(good.length<ms.length&&!good.some(function(m){return m.state==='in'}))return;   /* keep the saved copy */
+      var m=pick(good);if(!m)return;
+      drawBoard(m,true,new Date());
+      drawSeries(snap.series.map(function(s,i){return ms[i]?{label:s.label,venue:s.venue,start:ms[i].start,state:ms[i].state,summary:ms[i].summary}:s}));
+      drawResults(good.filter(function(x){return x.state==='post'}).reverse().map(asResult));
+    });
+  }
+  function refreshTable(){
+    return get(TABLE).then(function(j){
+      var rows=j.children[0].standings.entries.map(function(e){
+        var v={};e.stats.forEach(function(s){v[s.name]=s.value});
+        return [e.team.displayName,v.matchesPlayed,v.matchesWon,v.matchesLost,v.matchesDraw,v.matchPoints];
+      });
+      if(rows.length===9&&rows.every(function(r){return r.slice(1).every(function(n){return typeof n==='number'})}))drawTable(rows);
+    }).catch(function(){});
+  }
+
+  drawBoard(snap.match,false);drawReport();drawSeries(snap.series);drawTable(snap.wtc);drawResults([]);
+  $('squad').textContent=snap.squad;$('squadNote').textContent=snap.squadNote;
+  $('foot').textContent='The score, series list and championship table update from ESPN each time you open the page, and the score again every minute. The report, player figures and squad were written on '+when(snap.saved,{day:'numeric',month:'long',year:'numeric'})+'. All times are South African.';
+  refresh();refreshTable();
+  setInterval(function(){if(!document.hidden)refresh()},60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){refresh();refreshTable()}});
+})();
+</script>
+</body>
+</html>
