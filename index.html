@@ -81,6 +81,24 @@ td small{display:block;color:var(--soft);font-size:14px}
 .won{color:var(--green)} .lost{color:var(--loss)}
 @media (min-width:700px){.list li{grid-template-columns:1fr 1fr}.list .r{text-align:right}}
 .names{line-height:1.75}
+.seriesline{color:var(--amber);margin:6px 0 0}
+.tabs{display:flex;gap:8px;margin:0 0 14px}
+.tabs button{font:inherit;font-size:16px;padding:7px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--panel)}
+.tabs button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.players{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px 10px;display:flex;flex-direction:column}
+.card h3{margin:0;font-size:23px}
+.card h3 a{color:var(--ink);text-decoration:none}
+.card h3 a:hover{text-decoration:underline}
+.card .role{color:var(--soft);font-size:15px;margin:1px 0 10px}
+.card .flag{color:var(--loss);font-size:15px;margin:-4px 0 10px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 8px;margin:0 0 10px}
+.nums div{display:flex;flex-direction:column;min-width:0}
+.nums dt{color:var(--soft);font-size:13px}
+.nums dd{margin:0;font-size:18px;font-variant-numeric:tabular-nums}
+.card .none{color:var(--soft);font-size:15px;margin:0 0 10px}
+.links{display:flex;gap:18px;font-size:15px;border-top:1px solid var(--line);padding-top:8px;margin-top:auto}
 footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);font-size:15px}
 </style>
 </head>
@@ -88,7 +106,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
 <div class="wrap">
   <header>
     <h1>Proteas Test cricket</h1>
-    <p>Ranked number one in the world, holders of the World Test Championship, and busy with a three-Test home series against England.</p>
+    <p>Live score, series, players and the World Test Championship for the Proteas men's Test side.</p>
   </header>
 
   <main>
@@ -122,8 +140,13 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
     </section>
 
     <section>
-      <h2>Squad for the England series</h2>
-      <p class="names" id="squad"></p>
+      <h2>Players</h2>
+      <p class="note" style="margin:0 0 14px">Test career figures up to the end of the first Test. Tap a name for the player's Cricinfo profile, or Test stats for their full record.</p>
+      <div class="tabs" role="group" aria-label="Choose a squad">
+        <button type="button" data-team="sa" aria-pressed="true">Proteas</button>
+        <button type="button" data-team="eng" aria-pressed="false">England</button>
+      </div>
+      <div class="players" id="players"></div>
       <p class="note" id="squadNote"></p>
     </section>
   </main>
@@ -141,171 +164,78 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
 <!-- Everything that is typed in by hand lives in this block. Scores, the series list and the table refresh themselves. -->
 <script type="application/json" id="snapshot">
 {
- "saved": "2026-12-20T16:20:00+02:00",
+ "saved": "2026-12-24T11:45:00+02:00",
  "match": {
-  "label": "1st Test",
-  "venue": "The Wanderers Stadium, Johannesburg",
-  "state": "in",
-  "day": "Day 4",
-  "status": "After tea",
-  "summary": "South Africa require 220 runs",
-  "target": 551,
+  "label": "2nd Test",
+  "venue": "SuperSport Park, Centurion",
+  "state": "pre",
+  "start": "2026-12-26T08:00Z",
+  "series": "England lead the series 1–0",
+  "summary": "",
+  "target": null,
   "teams": [
    {
-    "name": "England",
-    "innings": [
-     {
-      "n": 1,
-      "runs": 372,
-      "wkts": 10,
-      "overs": 93.2,
-      "how": "all out"
-     },
-     {
-      "n": 3,
-      "runs": 328,
-      "wkts": 8,
-      "overs": 72,
-      "how": "declared"
-     }
-    ]
+    "name": "South Africa",
+    "innings": []
    },
    {
-    "name": "South Africa",
-    "innings": [
-     {
-      "n": 2,
-      "runs": 150,
-      "wkts": 10,
-      "overs": 50.5,
-      "how": "all out"
-     },
-     {
-      "n": 4,
-      "runs": 331,
-      "wkts": 8,
-      "overs": 91,
-      "how": ""
-     }
-    ]
+    "name": "England",
+    "innings": []
    }
   ]
  },
  "report": {
-  "title": "Day 4 after tea, Sunday 20 December",
+  "title": "Second Test preview",
   "paras": [
-   "England are closing in on the first Test. At 16:20 South Africa were 331 for 8 chasing 551, with Simon Harmer and Kagiso Rabada at the crease and only Anrich Nortje to come.",
-   "Two wickets fell soon after the tea delay. Lhuan-dré Pretorius was caught behind off Gus Atkinson for 24, and Marco Jansen followed in the next over for 5. Rabada has hit back with 17 off 9 balls.",
-   "Temba Bavuma batted for more than four hours for his 81 before falling on the stroke of tea. Marques Ackerman made 124, his third Test in a row with a hundred after 157 and 150 against Bangladesh in November."
+   "England lead the three-Test series 1–0 after winning by 218 runs at the Wanderers. The second Test starts at SuperSport Park in Centurion at 10:00 on Saturday 26 December, and South Africa have to win it to keep the series alive before the New Year Test at Newlands. England have won only once in six Tests at Centurion since 1995.",
+   "Lhuan-dré Pretorius is out of the rest of the series with a fractured right thumb, picked up while fielding in Johannesburg. He has had surgery and could be out for up to six weeks. David Bedingham or Tony de Zorzi is expected to take his place at number five.",
+   "England may have wicketkeeper Jamie Smith back after he missed the first Test through illness. Asa Tribe, called in at short notice, made 56 and 36 on debut at number three.",
+   "At the Wanderers the Proteas were bowled out for 150 and 332. Marques Ackerman's 124 and Temba Bavuma's 81 were the bright spots, along with nine wickets in the match for Anrich Nortje."
   ],
   "tables": [
    {
-    "title": "South Africa, second innings",
+    "title": "First Test, key numbers",
     "head": [
-     "Batter",
-     "Runs",
-     "Balls"
-    ],
-    "rows": [
-     [
-      "Marques Ackerman",
-      "lbw b Robinson",
-      "124",
-      "122"
-     ],
-     [
-      "Temba Bavuma",
-      "c Cox b Atkinson",
-      "81",
-      "161"
-     ],
-     [
-      "Ryan Rickelton",
-      "c Brook b Lawrence",
-      "31",
-      "78"
-     ],
-     [
-      "Zubayr Hamza",
-      "b Lawrence",
-      "25",
-      "40"
-     ],
-     [
-      "Lhuan-dré Pretorius",
-      "c Cox b Atkinson",
-      "24",
-      "67"
-     ],
-     [
-      "Kagiso Rabada",
-      "not out",
-      "17*",
-      "9"
-     ],
-     [
-      "Aiden Markram",
-      "c Robinson b Atkinson",
-      "10",
-      "24"
-     ],
-     [
-      "Wiaan Mulder",
-      "c Cox b Baker",
-      "6",
-      "21"
-     ],
-     [
-      "Marco Jansen",
-      "c Lawrence b Robinson",
-      "5",
-      "9"
-     ],
-     [
-      "Simon Harmer",
-      "not out",
-      "3*",
-      "17"
-     ]
-    ]
-   },
-   {
-    "title": "Proteas bowling in the match",
-    "head": [
-     "Bowler",
+     "Player",
      "1st inns",
      "2nd inns"
     ],
     "rows": [
      [
+      "Joe Root",
+      "England",
+      "19",
+      "148*"
+     ],
+     [
+      "Ben Duckett",
+      "England",
+      "94",
+      "21"
+     ],
+     [
+      "Marques Ackerman",
+      "South Africa",
+      "2",
+      "124"
+     ],
+     [
+      "Temba Bavuma",
+      "South Africa",
+      "19",
+      "81"
+     ],
+     [
       "Anrich Nortje",
-      "",
+      "South Africa",
       "6/96",
       "3/85"
      ],
      [
       "Simon Harmer",
-      "",
+      "South Africa",
       "3/80",
       "2/90"
-     ],
-     [
-      "Marco Jansen",
-      "",
-      "1/51",
-      "2/70"
-     ],
-     [
-      "Kagiso Rabada",
-      "",
-      "0/94",
-      "1/38"
-     ],
-     [
-      "Wiaan Mulder",
-      "",
-      "0/46",
-      "0/20"
      ]
     ]
    }
@@ -317,8 +247,8 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
    "venue": "The Wanderers Stadium, Johannesburg",
    "date": "20261217",
    "start": "2026-12-17T08:00Z",
-   "state": "in",
-   "summary": "South Africa require 220 runs"
+   "state": "post",
+   "summary": "England won by 218 runs"
   },
   {
    "label": "2nd Test",
@@ -340,17 +270,25 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
  "wtc": [
   [
    "Australia",
-   14,
+   15,
    9,
-   4,
+   5,
    1,
    112
   ],
   [
+   "England",
+   17,
+   8,
+   8,
+   1,
+   86
+  ],
+  [
    "South Africa",
-   9,
+   10,
    7,
-   2,
+   3,
    0,
    84
   ],
@@ -363,20 +301,12 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
    76
   ],
   [
-   "England",
-   16,
-   7,
-   8,
-   1,
-   74
-  ],
-  [
    "New Zealand",
-   9,
-   4,
+   10,
+   5,
    1,
    4,
-   64
+   76
   ],
   [
    "West Indies",
@@ -412,6 +342,14 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
   ]
  ],
  "results": [
+  {
+   "w": 0,
+   "vs": "England",
+   "where": "Johannesburg",
+   "when": "17–20 Dec 2026",
+   "res": "Lost by 218 runs",
+   "sc": "ENG 372 and 328/8d, SA 150 and 332"
+  },
   {
    "w": 1,
    "vs": "Bangladesh",
@@ -485,8 +423,447 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
    "sc": "PAK 378 and 167, SA 269 and 183"
   }
  ],
- "squad": "Temba Bavuma (captain), Marques Ackerman, David Bedingham, Corbin Bosch, Tony de Zorzi, Zubayr Hamza, Simon Harmer, Marco Jansen, Keshav Maharaj, Aiden Markram, Wiaan Mulder, Lungi Ngidi, Anrich Nortje, Lhuan-dré Pretorius, Kagiso Rabada, Ryan Rickelton (wicketkeeper)",
- "squadNote": "As named on 4 December. Bedingham and Maharaj were released before the first Test."
+ "squadNote": "Proteas squad as named on 4 December. England squad after the late changes: Jacob Bethell and Ben McKinney were injured, Josh Tongue was ruled out, and Brydon Carse and Asa Tribe were called up.",
+ "players": {
+  "sa": [
+   {
+    "n": "Temba Bavuma",
+    "id": 372116,
+    "role": "Captain, batter",
+    "note": "",
+    "t": 71,
+    "r": 4196,
+    "ba": "39.21",
+    "hs": "179",
+    "h": 5,
+    "w": 0,
+    "wa": "",
+    "bb": ""
+   },
+   {
+    "n": "Marques Ackerman",
+    "id": 596436,
+    "role": "Opening batter",
+    "note": "",
+    "t": 5,
+    "r": 596,
+    "ba": "74.50",
+    "hs": "157",
+    "h": 3,
+    "w": 0,
+    "wa": "",
+    "bb": ""
+   },
+   {
+    "n": "Aiden Markram",
+    "id": 600498,
+    "role": "Opening batter",
+    "note": "",
+    "t": 56,
+    "r": 3454,
+    "ba": "34.88",
+    "hs": "152",
+    "h": 8,
+    "w": 6,
+    "wa": "62.66",
+    "bb": "2/27"
+   },
+   {
+    "n": "Ryan Rickelton",
+    "id": 605661,
+    "role": "Wicketkeeper-batter",
+    "note": "",
+    "t": 21,
+    "r": 1266,
+    "ba": "38.36",
+    "hs": "259",
+    "h": 4,
+    "w": 0,
+    "wa": "",
+    "bb": ""
+   },
+   {
+    "n": "Zubayr Hamza",
+    "id": 550187,
+    "role": "Batter",
+    "note": "",
+    "t": 11,
+    "r": 443,
+    "ba": "22.15",
+    "hs": "83",
+    "h": 0,
+    "w": 0,
+    "wa": "",
+    "bb": ""
+   },
+   {
+    "n": "David Bedingham",
+    "id": 498585,
+    "role": "Batter",
+    "note": "",
+    "t": 18,
+    "r": 984,
+    "ba": "35.14",
+    "hs": "110",
+    "h": 1,
+    "w": 0,
+    "wa": "",
+    "bb": ""
+   },
+   {
+    "n": "Tony de Zorzi",
+    "id": 697183,
+    "role": "Batter",
+    "note": "",
+    "t": 18,
+    "r": 985,
+    "ba": "31.77",
+    "hs": "177",
+    "h": 2,
+    "w": 0,
+    "wa": "",
+    "bb": ""
+   },
+   {
+    "n": "Lhuan-dré Pretorius",
+    "id": 1385640,
+    "role": "Batter",
+    "note": "Out for the series with a broken thumb",
+    "t": 3,
+    "r": 274,
+    "ba": "54.80",
+    "hs": "153",
+    "h": 1,
+    "w": 0,
+    "wa": "",
+    "bb": ""
+   },
+   {
+    "n": "Wiaan Mulder",
+    "id": 698189,
+    "role": "All-rounder",
+    "note": "",
+    "t": 30,
+    "r": 1553,
+    "ba": "35.29",
+    "hs": "367*",
+    "h": 5,
+    "w": 56,
+    "wa": "24.98",
+    "bb": "7/31"
+   },
+   {
+    "n": "Marco Jansen",
+    "id": 696401,
+    "role": "Bowling all-rounder",
+    "note": "",
+    "t": 27,
+    "r": 902,
+    "ba": "25.77",
+    "hs": "93",
+    "h": 0,
+    "w": 112,
+    "wa": "21.75",
+    "bb": "7/13"
+   },
+   {
+    "n": "Corbin Bosch",
+    "id": 594322,
+    "role": "All-rounder",
+    "note": "",
+    "t": 4,
+    "r": 245,
+    "ba": "61.25",
+    "hs": "100*",
+    "h": 1,
+    "w": 16,
+    "wa": "18.87",
+    "bb": "5/43"
+   },
+   {
+    "n": "Kagiso Rabada",
+    "id": 550215,
+    "role": "Fast bowler",
+    "note": "",
+    "t": 78,
+    "r": 1218,
+    "ba": "13.09",
+    "hs": "72",
+    "h": 0,
+    "w": 363,
+    "wa": "22.17",
+    "bb": "7/112"
+   },
+   {
+    "n": "Anrich Nortje",
+    "id": 481979,
+    "role": "Fast bowler",
+    "note": "",
+    "t": 23,
+    "r": 207,
+    "ba": "7.66",
+    "hs": "40",
+    "h": 0,
+    "w": 86,
+    "wa": "26.18",
+    "bb": "6/56"
+   },
+   {
+    "n": "Lungi Ngidi",
+    "id": 542023,
+    "role": "Fast bowler",
+    "note": "",
+    "t": 20,
+    "r": 97,
+    "ba": "4.85",
+    "hs": "19",
+    "h": 0,
+    "w": 58,
+    "wa": "23.37",
+    "bb": "6/39"
+   },
+   {
+    "n": "Simon Harmer",
+    "id": 432960,
+    "role": "Off-spinner",
+    "note": "",
+    "t": 20,
+    "r": 414,
+    "ba": "18.81",
+    "hs": "82",
+    "h": 0,
+    "w": 95,
+    "wa": "23.73",
+    "bb": "6/16"
+   },
+   {
+    "n": "Keshav Maharaj",
+    "id": 267724,
+    "role": "Left-arm spinner",
+    "note": "Released before the first Test",
+    "t": 63,
+    "r": 1369,
+    "ba": "15.55",
+    "hs": "84",
+    "h": 0,
+    "w": 220,
+    "wa": "29.55",
+    "bb": "9/129"
+   }
+  ],
+  "eng": [
+   {
+    "n": "Joe Root",
+    "id": 303669,
+    "role": "Captain, batter",
+    "note": "",
+    "t": 170,
+    "r": 14445,
+    "ba": "50.86",
+    "hs": "262",
+    "h": 42,
+    "w": 74,
+    "wa": "48.33",
+    "bb": "5/8"
+   },
+   {
+    "n": "Ben Duckett",
+    "id": 521637,
+    "role": "Opening batter",
+    "note": "",
+    "t": 50,
+    "r": 3479,
+    "ba": "38.65",
+    "hs": "182",
+    "h": 7,
+    "w": 0,
+    "wa": "",
+    "bb": ""
+   },
+   {
+    "n": "Emilio Gay",
+    "id": 1148593,
+    "role": "Opening batter",
+    "note": "",
+    "t": 7,
+    "r": 361,
+    "ba": "27.76",
+    "hs": "84",
+    "h": 0,
+    "w": 0,
+    "wa": "",
+    "bb": ""
+   },
+   {
+    "n": "Asa Tribe",
+    "id": 1195664,
+    "role": "Batter and wicketkeeper",
+    "note": "Debut in the first Test",
+    "t": 1,
+    "r": 92,
+    "ba": "46.00",
+    "hs": "56",
+    "h": 0,
+    "w": 0,
+    "wa": "",
+    "bb": ""
+   },
+   {
+    "n": "Harry Brook",
+    "id": 911707,
+    "role": "Batter",
+    "note": "",
+    "t": 42,
+    "r": 3619,
+    "ba": "51.70",
+    "hs": "317",
+    "h": 10,
+    "w": 1,
+    "wa": "127.00",
+    "bb": "1/25"
+   },
+   {
+    "n": "Dan Lawrence",
+    "id": 641423,
+    "role": "Batter, part-time spinner",
+    "note": "",
+    "t": 18,
+    "r": 905,
+    "ba": "29.19",
+    "hs": "91",
+    "h": 0,
+    "w": 8,
+    "wa": "31.37",
+    "bb": "2/17"
+   },
+   {
+    "n": "Jordan Cox",
+    "id": 1112537,
+    "role": "Wicketkeeper-batter",
+    "note": "",
+    "t": 5,
+    "r": 309,
+    "ba": "38.62",
+    "hs": "73",
+    "h": 0,
+    "w": 0,
+    "wa": "",
+    "bb": ""
+   },
+   {
+    "n": "Jamie Smith",
+    "id": 1096092,
+    "role": "Wicketkeeper-batter",
+    "note": "Missed the first Test through illness",
+    "t": 25,
+    "r": 1549,
+    "ba": "39.71",
+    "hs": "184*",
+    "h": 2,
+    "w": 0,
+    "wa": "",
+    "bb": ""
+   },
+   {
+    "n": "Gus Atkinson",
+    "id": 1039481,
+    "role": "Fast bowler",
+    "note": "",
+    "t": 22,
+    "r": 600,
+    "ba": "18.75",
+    "hs": "118",
+    "h": 1,
+    "w": 89,
+    "wa": "24.74",
+    "bb": "7/45"
+   },
+   {
+    "n": "Jofra Archer",
+    "id": 669855,
+    "role": "Fast bowler",
+    "note": "",
+    "t": 24,
+    "r": 374,
+    "ba": "11.68",
+    "hs": "51",
+    "h": 0,
+    "w": 84,
+    "wa": "29.34",
+    "bb": "6/45"
+   },
+   {
+    "n": "Ollie Robinson",
+    "id": 527776,
+    "role": "Seam bowler",
+    "note": "",
+    "t": 25,
+    "r": 565,
+    "ba": "16.61",
+    "hs": "58",
+    "h": 0,
+    "w": 109,
+    "wa": "19.31",
+    "bb": "5/39"
+   },
+   {
+    "n": "Brydon Carse",
+    "id": 596417,
+    "role": "Fast bowler",
+    "note": "",
+    "t": 14,
+    "r": 357,
+    "ba": "17.85",
+    "hs": "56",
+    "h": 0,
+    "w": 58,
+    "wa": "30.18",
+    "bb": "6/42"
+   },
+   {
+    "n": "Sonny Baker",
+    "id": 1191192,
+    "role": "Fast bowler",
+    "note": "",
+    "t": 2,
+    "r": 10,
+    "ba": "5.00",
+    "hs": "6",
+    "h": 0,
+    "w": 7,
+    "wa": "32.57",
+    "bb": "3/18"
+   },
+   {
+    "n": "Sam Cook",
+    "id": 772061,
+    "role": "Seam bowler",
+    "note": "",
+    "t": 1,
+    "r": null,
+    "ba": "",
+    "hs": "",
+    "h": 0,
+    "w": 1,
+    "wa": "119.00",
+    "bb": "1/72"
+   },
+   {
+    "n": "Liam Patterson-White",
+    "id": 1023361,
+    "role": "Left-arm spinner",
+    "note": "Uncapped",
+    "t": 0,
+    "r": null,
+    "ba": "",
+    "hs": "",
+    "h": 0,
+    "w": 0,
+    "wa": "",
+    "bb": ""
+   }
+  ]
+ }
 }
 </script>
 
@@ -528,6 +905,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
       add(b,add(el('div','team'),el('div','name',t.name),inns));
     });
     b.appendChild(el('p','summary',m.state==='pre'?'Starts '+stamp(m.start):m.summary));
+    if(m.series)b.appendChild(el('p','seriesline',m.series));
     var last=null,lastTeam=null;
     m.teams.forEach(function(t){t.innings.forEach(function(i){if(i.n===4){last=i;lastTeam=t}})});
     if(m.state==='in'&&last&&m.target){
@@ -563,6 +941,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
   }
   function drawResults(extra){
     var u=clear($('results'));
+    extra=extra.filter(function(x){return !snap.results.some(function(r){return r.vs===x.vs&&r.where===x.where})});
     extra.concat(snap.results).forEach(function(r){
       var a=add(el('div'),el('div','',r.vs+', '+r.where),el('div','sub',r.when));
       var z=add(el('div','r'),el('div',r.w===1?'won':r.w===0?'lost':'',r.res),el('div','sub',r.sc));
@@ -606,6 +985,39 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
     return {w:won?1:any?0:2,vs:other.name,where:m.city,when:when(m.start,{month:'short',year:'numeric'}),res:m.summary,
       sc:m.teams.map(function(t){return t.short+' '+t.score.replace(/\s*\(.*\)/,'').replace(' & ',' and ')}).join(', ')};
   }
+  function seriesText(ms){
+    var sa=0,en=0;ms.forEach(function(m){if(m.state!=='post')return;if(/^South Africa won/i.test(m.summary))sa++;else if(/^England won/i.test(m.summary))en++;});
+    var done=ms.length&&ms.every(function(m){return m.state==='post'});
+    if(sa===en)return sa?(done?'Series drawn ':'Series level ')+sa+'–'+en:'';
+    var lead=sa>en?'South Africa':'England',hi=Math.max(sa,en),lo=Math.min(sa,en);
+    return lead+(done?' won the series ':' lead the series ')+hi+'–'+lo;
+  }
+  function slug(n){return n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'')}
+  function fmt(n){return Number(n).toLocaleString('en-ZA').replace(/\u00a0/g,' ')}
+  function nums(pairs){var dl=el('dl','nums');pairs.forEach(function(p){dl.appendChild(add(el('div'),el('dt','',p[0]),el('dd','',p[1])))});return dl}
+  function drawPlayers(team){
+    var g=clear($('players'));
+    snap.players[team].forEach(function(p){
+      var c=el('article','card'),h=el('h3'),a=el('a','',p.n);
+      a.href='https://www.espncricinfo.com/cricketers/'+slug(p.n)+'-'+p.id;a.target='_blank';a.rel='noopener';
+      h.appendChild(a);add(c,h,el('p','role',p.role),p.note?el('p','flag',p.note):null);
+      if(!p.t)c.appendChild(el('p','none','Yet to play a Test.'));
+      else{
+        var bowl=p.w>=5||(p.w&&p.r===null);
+        if(p.r!==null)c.appendChild(nums([['Tests',p.t],['Runs',fmt(p.r)],['Average',p.ba],['100s',p.h]]));
+        else c.appendChild(el('p','none','Tests: '+p.t+'. Has not batted yet.'));
+        var row=[];if(p.r!==null)row.push(['Top score',p.hs]);
+        if(bowl)row=row.concat([['Wickets',p.w],['Bowl avg',p.wa],['Best',p.bb]]);
+        if(row.length)c.appendChild(nums(row));
+      }
+      var l=el('div','links'),pr=el('a','','Profile'),st=el('a','','Test stats');
+      pr.href=a.href;pr.target='_blank';pr.rel='noopener';
+      st.href='https://stats.espncricinfo.com/ci/engine/player/'+p.id+'.html?class=1;template=results;type=allround';st.target='_blank';st.rel='noopener';
+      if(p.t)add(l,pr,st);else l.appendChild(pr);
+      g.appendChild(add(c,l));
+    });
+    [].forEach.call(document.querySelectorAll('.tabs button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.team===team))});
+  }
   function pick(ms){
     var now=Date.now(),on=ms.filter(function(m){return m.state==='in'});
     if(on.length)return on[0];
@@ -619,6 +1031,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
       var good=ms.filter(Boolean);
       if(good.length<ms.length&&!good.some(function(m){return m.state==='in'}))return;   /* keep the saved copy */
       var m=pick(good);if(!m)return;
+      m.series=seriesText(good);
       drawBoard(m,true,new Date());
       drawSeries(snap.series.map(function(s,i){return ms[i]?{label:s.label,venue:s.venue,start:ms[i].start,state:ms[i].state,summary:ms[i].summary}:s}));
       drawResults(good.filter(function(x){return x.state==='post'}).reverse().map(asResult));
@@ -635,8 +1048,9 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
   }
 
   drawBoard(snap.match,false);drawReport();drawSeries(snap.series);drawTable(snap.wtc);drawResults([]);
-  $('squad').textContent=snap.squad;$('squadNote').textContent=snap.squadNote;
-  $('foot').textContent='The score, series list and championship table update from ESPN each time you open the page, and the score again every minute. The report, player figures and squad were written on '+when(snap.saved,{day:'numeric',month:'long',year:'numeric'})+'. All times are South African.';
+  $('squadNote').textContent=snap.squadNote;drawPlayers('sa');
+  [].forEach.call(document.querySelectorAll('.tabs button'),function(b){b.addEventListener('click',function(){drawPlayers(b.dataset.team)})});
+  $('foot').textContent='The score, series list and championship table update from ESPN each time you open the page, and the score again every minute. The report and player figures were written on '+when(snap.saved,{day:'numeric',month:'long',year:'numeric'})+'. All times are South African.';
   refresh();refreshTable();
   setInterval(function(){if(!document.hidden)refresh()},60000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden){refresh();refreshTable()}});
