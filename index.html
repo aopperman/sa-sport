@@ -99,6 +99,17 @@ td small{display:block;color:var(--soft);font-size:14px}
 .nums dd{margin:0;font-size:18px;font-variant-numeric:tabular-nums}
 .card .none{color:var(--soft);font-size:15px;margin:0 0 10px}
 .links{display:flex;gap:18px;font-size:15px;border-top:1px solid var(--line);padding-top:8px;margin-top:auto}
+.tabs{flex-wrap:wrap}
+.sc{margin:0 0 6px}
+.sc th:first-child{width:auto}
+.sc td{padding:7px 6px}
+.sc td:not(:first-child),.sc th:not(:first-child){width:46px}
+.sc td.lead{font-variant-numeric:tabular-nums}
+.sc tr.tot td{border-top:2px solid var(--ink)}
+.sc .live{color:var(--green)}
+#cardBody h3{margin:20px 0 4px}
+#cardBody p{font-size:15px;color:var(--soft);margin:8px 0 0;max-width:none}
+@media (max-width:560px){.sc td,.sc th{padding-left:4px;padding-right:4px}.sc td:not(:first-child),.sc th:not(:first-child){width:40px;padding-left:8px}.sc .opt{display:none}}
 footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);font-size:15px}
 </style>
 </head>
@@ -111,6 +122,13 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
 
   <main>
     <div class="board" id="board" aria-live="polite"></div>
+
+    <section id="cardSec" hidden>
+      <h2 id="cardTitle">Scorecard</h2>
+      <div class="tabs" id="innsTabs" role="group" aria-label="Choose an innings"></div>
+      <div id="cardBody"></div>
+      <p class="note" id="cardNote"></p>
+    </section>
 
     <section class="cols">
       <div>
@@ -142,7 +160,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
     <section>
       <h2>Players</h2>
       <p class="note" style="margin:0 0 14px">Test career figures up to the end of the first Test. Tap a name for the player's Cricinfo profile, or Test stats for their full record.</p>
-      <div class="tabs" role="group" aria-label="Choose a squad">
+      <div class="tabs" id="teamTabs" role="group" aria-label="Choose a squad">
         <button type="button" data-team="sa" aria-pressed="true">Proteas</button>
         <button type="button" data-team="eng" aria-pressed="false">England</button>
       </div>
@@ -976,7 +994,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
         innings:(t.linescores||[]).filter(function(l){return l.isBatting}).map(function(l){
           return {n:l.period,runs:l.runs,wkts:l.wickets,overs:l.overs,how:l.description||''}})};
     });
-    return {label:c.description,venue:c.venue.fullName,city:c.venue.address.city,start:e.date,state:s.type.state,
+    return {id:e.id,label:c.description,venue:c.venue.fullName,city:c.venue.address.city,start:e.date,state:s.type.state,
       day:s.session||'',status:s.type.description||'',summary:s.summary||'',target:target,teams:teams};
   }
   function asResult(m){
@@ -1016,7 +1034,101 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
       if(p.t)add(l,pr,st);else l.appendChild(pr);
       g.appendChild(add(c,l));
     });
-    [].forEach.call(document.querySelectorAll('.tabs button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.team===team))});
+    [].forEach.call(document.querySelectorAll('#teamTabs button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.team===team))});
+  }
+  /* ---------- scorecard ---------- */
+  var SUM=API+'site/v2/sports/cricket/1525641/summary?event=';
+  var card={id:null,at:0,inns:null,sel:null,follow:true,m:null};
+  function stats(o){var v={};((o&&o.categories)||[]).forEach(function(c){(c.stats||[]).forEach(function(x){v[x.name]=x.value})});return v}
+  function dec(t){var a=document.createElement('textarea');a.innerHTML=t||'';return a.value.replace(/\s+/g,' ').trim()}
+  function ord(n){return n+(n===1?'st':n===2?'nd':n===3?'rd':'th')}
+  function parseCard(j){
+    var inns={},squad={};
+    (j.rosters||[]).forEach(function(R){
+      var team=R.team.displayName;squad[team]=[];
+      (R.roster||[]).forEach(function(p){
+        var a=p.athlete||{},nm=(a.displayName||'')+(p.captain?' (c)':'');squad[team].push(nm);
+        (p.linescores||[]).forEach(function(L){
+          var x=(L.linescores||[])[0];if(!x)return;
+          var st=x.statistics||{},v=stats(st);
+          var I=inns[L.period]||(inns[L.period]={n:L.period,bat:null,bowl:null,batters:[],bowlers:[],fow:[]});
+          if('batted' in v&&I.bowl!==team){
+            if(v.batted){
+              I.bat=team;
+              var od=(st.batting||x.batting||{}).outDetails||{},out=v.outs>0;
+              I.batters.push({pos:v.battingPosition||99,name:nm,how:out?dec(od.shortText):'not out',r:v.runs,b:v.ballsFaced,f:v.fours,x:v.sixes,sr:v.strikeRate,
+                on:!!(p.active&&/striker/i.test(p.activeName||'')),out:out});
+              var d=od.details;if(out&&d&&d.innings)I.fow.push({w:d.innings.wickets,r:d.innings.runs,o:d.over&&d.over.overs,name:a.displayName});
+            }else if(!I.bat)I.batHint=team;
+          }
+          if(v.bowled){I.bowl=team;I.bowlers.push({pos:v.bowlingPosition||99,name:nm,o:v.overs,m:v.maidens,r:v.conceded,w:v.wickets,e:v.economyRate});}
+        });
+      });
+    });
+    var list=Object.keys(inns).map(function(k){return inns[k]}).filter(function(I){return I.batters.length||I.bowlers.length}).sort(function(a,b){return a.n-b.n});
+    list.forEach(function(I){
+      I.bat=I.bat||I.batHint||Object.keys(squad).filter(function(t){return t!==I.bowl})[0];
+      I.batters.sort(function(a,b){return a.pos-b.pos});I.bowlers.sort(function(a,b){return a.pos-b.pos});I.fow.sort(function(a,b){return a.w-b.w});
+      var done=I.batters.map(function(b){return b.name});
+      I.dnb=(squad[I.bat]||[]).filter(function(n){return done.indexOf(n)<0});
+    });
+    return list;
+  }
+  function cell(tr,t,cls){var td=el('td',cls||'',t==null?'':String(t));tr.appendChild(td);return td}
+  function table(head,opt){
+    var tb=el('table','sc'),hr=el('tr');
+    head.forEach(function(h,i){var th=el('th',opt.indexOf(i)>=0?'opt':'',h);th.scope='col';hr.appendChild(th)});
+    tb.appendChild(add(el('thead'),hr));var bd=el('tbody');tb.appendChild(bd);return {t:tb,b:bd};
+  }
+  function drawCard(){
+    var m=card.m,list=card.inns,sec=$('cardSec');
+    if(!m||!list||!list.length){sec.hidden=true;return}
+    sec.hidden=false;
+    $('cardTitle').textContent='Scorecard, '+m.label;
+    var short={};m.teams.forEach(function(t){short[t.name]=t.short||t.name});
+    var count={};list.forEach(function(I){count[I.bat]=(count[I.bat]||0)+1;I.label=(short[I.bat]||I.bat)+' '+ord(count[I.bat])+' innings'});
+    if(card.follow||!list.some(function(I){return I.n===card.sel}))card.sel=list[list.length-1].n;
+    var tabs=clear($('innsTabs'));
+    list.forEach(function(I){var b=el('button','',I.label);b.type='button';b.setAttribute('aria-pressed',String(I.n===card.sel));
+      b.addEventListener('click',function(){card.sel=I.n;card.follow=(I.n===list[list.length-1].n);drawCard()});tabs.appendChild(b)});
+    var I=list.filter(function(x){return x.n===card.sel})[0],body=clear($('cardBody'));
+    var tot=null;m.teams.forEach(function(t){t.innings.forEach(function(i){if(i.n===I.n)tot=i})});
+    var live=m.state==='in'&&I.n===list[list.length-1].n;
+    var B=table(['Batter','R','B','4s','6s','SR'],[3,4]);
+    var sum=0;
+    I.batters.forEach(function(p){
+      var tr=el('tr'),nc=el('td');nc.appendChild(document.createTextNode(p.name));
+      var how=live&&!p.out?(p.on?'batting':'not out'):p.how;nc.appendChild(el('small',live&&!p.out?'live':'',how));tr.appendChild(nc);
+      cell(tr,p.out?p.r:p.r+'*');cell(tr,p.b);cell(tr,p.f,'opt');cell(tr,p.x,'opt');cell(tr,Number(p.sr||0).toFixed(1));
+      sum+=Number(p.r)||0;B.b.appendChild(tr);
+    });
+    if(tot){
+      var ex=el('tr');cell(ex,'Extras');cell(ex,Math.max(0,tot.runs-sum));[0,1,2,3].forEach(function(i){cell(ex,'',i>0&&i<3?'opt':'')});B.b.appendChild(ex);
+      var tt=el('tr','tot');cell(tt,'Total, '+(Number(tot.overs)||0)+' overs');
+      cell(tt,tot.runs+(tot.wkts<10?'/'+tot.wkts:''));[0,1,2,3].forEach(function(i){cell(tt,'',i>0&&i<3?'opt':'')});
+      var desc=tot.how==='declared'?' declared':tot.wkts>=10?' all out':'';if(desc)tt.firstChild.textContent+=','+desc;
+      B.b.appendChild(tt);
+    }
+    add(body,el('h3','',(I.bat||'')+' batting'),B.t);
+    if(I.dnb.length)body.appendChild(el('p','',(live||m.state==='in'?'Yet to bat: ':'Did not bat: ')+I.dnb.join(', ')));
+    if(I.fow.length)body.appendChild(el('p','','Fall of wickets: '+I.fow.map(function(f){return f.w+'-'+f.r+' ('+f.name+(f.o!=null?', '+f.o+' ov':'')+')'}).join(', ')));
+    if(I.bowlers.length){
+      var W=table(['Bowler','O','M','R','W','Econ'],[2]);
+      I.bowlers.forEach(function(p){var tr=el('tr');cell(tr,p.name);cell(tr,p.o);cell(tr,p.m,'opt');cell(tr,p.r);cell(tr,p.w);cell(tr,Number(p.e||0).toFixed(2));W.b.appendChild(tr)});
+      add(body,el('h3','',(I.bowl||'')+' bowling'),W.t);
+    }
+    $('cardNote').textContent='Scorecard from ESPN, checked '+when(new Date(card.at),{hour:'2-digit',minute:'2-digit',hour12:false})+'. During play it refreshes every two minutes.';
+  }
+  function loadCard(m){
+    card.m=m;
+    if(!m.id||m.state==='pre'){$('cardSec').hidden=true;return}
+    var fresh=card.id===m.id&&card.inns&&(m.state==='post'||Date.now()-card.at<110000);
+    if(fresh){drawCard();return}
+    get(SUM+m.id+'&_='+Math.floor(Date.now()/60000)).then(function(j){
+      var list=parseCard(j);if(!list.length)return;
+      if(card.id!==m.id){card.follow=true}
+      card.id=m.id;card.inns=list;card.at=Date.now();drawCard();
+    }).catch(function(){if(card.inns)drawCard()});
   }
   function pick(ms){
     var now=Date.now(),on=ms.filter(function(m){return m.state==='in'});
@@ -1032,6 +1144,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
       if(good.length<ms.length&&!good.some(function(m){return m.state==='in'}))return;   /* keep the saved copy */
       var m=pick(good);if(!m)return;
       m.series=seriesText(good);
+      loadCard(m);
       drawBoard(m,true,new Date());
       drawSeries(snap.series.map(function(s,i){return ms[i]?{label:s.label,venue:s.venue,start:ms[i].start,state:ms[i].state,summary:ms[i].summary}:s}));
       drawResults(good.filter(function(x){return x.state==='post'}).reverse().map(asResult));
@@ -1049,7 +1162,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
 
   drawBoard(snap.match,false);drawReport();drawSeries(snap.series);drawTable(snap.wtc);drawResults([]);
   $('squadNote').textContent=snap.squadNote;drawPlayers('sa');
-  [].forEach.call(document.querySelectorAll('.tabs button'),function(b){b.addEventListener('click',function(){drawPlayers(b.dataset.team)})});
+  [].forEach.call(document.querySelectorAll('#teamTabs button'),function(b){b.addEventListener('click',function(){drawPlayers(b.dataset.team)})});
   $('foot').textContent='The score, series list and championship table update from ESPN each time you open the page, and the score again every minute. The report and player figures were written on '+when(snap.saved,{day:'numeric',month:'long',year:'numeric'})+'. All times are South African.';
   refresh();refreshTable();
   setInterval(function(){if(!document.hidden)refresh()},60000);
