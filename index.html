@@ -108,7 +108,9 @@ td small{display:block;color:var(--soft);font-size:14px}
 .sc tr.tot td{border-top:2px solid var(--ink)}
 .sc .live{color:var(--green)}
 #cardBody h3{margin:20px 0 4px}
-.sc a.vid{display:block;color:var(--green);text-decoration:none;margin-top:1px}
+.sc a.vid{color:var(--green);text-decoration:underline;text-underline-offset:2px}
+.sc .soon{color:var(--soft)}
+#cardBody p.hint{margin:0 0 8px}
 .vlist{list-style:none;margin:6px 0 0;padding:0}
 .vlist li{padding:8px 0;border-bottom:1px solid var(--line)}
 .vlist a{color:var(--green);text-decoration:none}
@@ -187,6 +189,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
 <script type="application/json" id="snapshot">
 {
 "videos": {
+  "tour": "https://supersport.com/cricket/tour/7f257ab2-4ac0-4b0e-b109-bb8a1f868cfa/videos",
   "1525672": {"days": {"1": "c1b0ee9b-4752-46ab-8478-a2296d8b8a2d/south-africa-v-england-match-highlights-2nd-test-day-1"},
     "clips": [
       {"n": 2, "b": "Ben Duckett", "id": "58b5c4b3-4377-487c-81b9-3f8d75678ccd/rabada-gets-proteas-up-and-running", "t": "Rabada gets Proteas up and running", "len": "0:34"},
@@ -1136,17 +1139,20 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
     var I=list.filter(function(x){return x.n===card.sel})[0],body=clear($('cardBody'));
     var tot=null;m.teams.forEach(function(t){t.innings.forEach(function(i){if(i.n===I.n)tot=i})});
     var live=m.state==='in'&&I.n===list[list.length-1].n;
-    var vids=(snap.videos||{})[m.id],day=vids?dayOf(list,card.notes):null;
+    var vids=(snap.videos||{})[m.id],tour=(snap.videos||{}).tour,day=dayOf(list,card.notes);
     var B=table(['Batter','R','B','4s','6s','SR'],[3,4]);
     var sum=0;
     I.batters.forEach(function(p){
       var tr=el('tr'),nc=el('td');nc.appendChild(document.createTextNode(p.name));
       var how=live&&!p.out?(p.on?'batting':'not out'):p.how,sm=el('small',live&&!p.out?'live':'',how);
-      if(p.out&&vids){
-        var clip=(vids.clips||[]).filter(function(c){return c.n===I.n&&c.b&&p.name.indexOf(c.b)===0})[0];
-        var dd=day?day(I.n,p.ov):null;
-        if(clip){sm.appendChild(vlink(clip.id,'Watch'))}
-        else if(dd&&vids.days&&vids.days[dd]){sm.appendChild(vlink(vids.days[dd],'Day '+dd+' highlights'))}
+      if(p.out){
+        var v=vids||{},clip=(v.clips||[]).filter(function(c){return c.n===I.n&&c.b&&p.name.indexOf(c.b)===0})[0];
+        var dd=day(I.n,p.ov),href=null,tip;
+        if(clip){href=VID+clip.id;tip='Watch the wicket: '+clip.t}
+        else if(dd&&v.days&&v.days[dd]){href=VID+v.days[dd];tip='Watch it in the day '+dd+' highlights'}
+        else if(tour){href=tour;tip=(dd?'Day '+dd+' highlights':'Highlights')+' not posted yet. Opens SuperSport\u2019s videos for the series'}
+        if(href){sm=el('small');var a=el('a','vid','\u25B6 '+how);a.href=href;a.title=tip;a.target='_blank';a.rel='noopener';sm.appendChild(a);
+          if(!clip&&!(dd&&v.days&&v.days[dd]))sm.appendChild(el('span','soon',' (video to follow)'));}
       }
       nc.appendChild(sm);tr.appendChild(nc);
       cell(tr,p.out?p.r:p.r+'*');cell(tr,p.b);cell(tr,p.f,'opt');cell(tr,p.x,'opt');cell(tr,Number(p.sr||0).toFixed(1));
@@ -1159,7 +1165,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 46px;color:var(--soft);fo
       var desc=tot.how==='declared'?' declared':tot.wkts>=10?' all out':'';if(desc)tt.firstChild.textContent+=','+desc;
       B.b.appendChild(tt);
     }
-    add(body,el('h3','',(I.bat||'')+' batting'),B.t);
+    add(body,el('h3','',(I.bat||'')+' batting'),el('p','hint','Tap a dismissal to watch the wicket. Where SuperSport has no clip of it, the link opens that day\u2019s highlights, or SuperSport\u2019s video page until those are posted.'),B.t);
     if(I.dnb.length)body.appendChild(el('p','',(live||m.state==='in'?'Yet to bat: ':'Did not bat: ')+I.dnb.join(', ')));
     if(I.fow.length)body.appendChild(el('p','','Fall of wickets: '+I.fow.map(function(f){return f.w+'-'+f.r+' ('+f.name+(f.o!=null?', '+f.o+' ov':'')+')'}).join(', ')));
     if(I.bowlers.length){
